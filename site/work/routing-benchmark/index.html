@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Measuring, route by route, whether we beat the competition | Maryam Akhyani</title>
+<meta name="description" content="At Balad Maps, Maryam Akhyani ran about 700 field tests against Neshan, Waze and Google Maps, and her analysis moved routing priorities to ETA accuracy.">
+<link rel="canonical" href="https://www.maryamakhyani.com/work/routing-benchmark/">
+<meta name="theme-color" content="#163f45">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Measuring, route by route, whether we beat the competition">
+<meta property="og:description" content="At Balad Maps, Maryam Akhyani ran about 700 field tests against Neshan, Waze and Google Maps, and her analysis moved routing priorities to ETA accuracy.">
+<meta property="og:url" content="https://www.maryamakhyani.com/work/routing-benchmark/">
+<meta property="og:image" content="https://www.maryamakhyani.com/assets/og/og-default.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Maryam Akhyani, product manager and UX strategist, beside an orbit of gold and teal marks on a dark teal background.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Measuring, route by route, whether we beat the competition",
+  "description": "At Balad Maps, Maryam Akhyani ran about 700 field tests against Neshan, Waze and Google Maps, and her analysis moved routing priorities to ETA accuracy.",
+  "url": "https://www.maryamakhyani.com/work/routing-benchmark/",
+  "dateModified": "2026-12-02",
+  "author": { "@type": "Person", "@id": "https://www.maryamakhyani.com/#person", "name": "Maryam Akhyani" },
+  "about": "Balad Maps"
+}
+</script>
+<link rel="preload" href="/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=1204">
+<script defer src="/assets/marks.js?v=1201d"></script>
+</head>
+<body data-route="5">
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="marks" aria-hidden="true"></canvas>
+<header class="head">
+  <a class="brand" href="/" aria-label="Maryam Akhyani, home"><span class="mono-mark">M&#8203;A</span><span class="rule" aria-hidden="true"></span><span class="now" aria-hidden="true"></span></a>
+  <nav aria-label="Main">
+    <ul>
+      <li class="wide"><a href="/#experience" aria-current="page">Work experience</a></li>
+      <li class="wide"><a href="/#writing">Writing</a></li>
+      <li class="wide"><a href="/#next">Contact</a></li>
+      <li><a class="pill" href="/maryam-akhyani-cv.pdf" type="application/pdf">CV</a></li>
+      <li class="mob"><a class="pill" href="mailto:Maryam.Akhyani@gmail.com">Email</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <section class="sec case-page bl" data-marks="routes" data-label="Routing benchmark">
+    <article>
+      <a class="back" href="/#experience"><span aria-hidden="true">&lt;</span> Work experience</a>
+      <h1>Measuring, route by route, whether we beat the competition</h1>
+      <p class="case-meta">Balad Maps. Product manager. 2022</p>
+      <dl class="tldr">
+        <dt>Problem</dt><dd>Balad's routing team was racing Neshan, Waze and Google Maps with no shared measure of who was winning. Drivers kept reporting long routes, wrong ETAs and poor traffic detection.</dd>
+        <dt>My role</dt><dd>I was the product manager for routing and navigation. I wrote the analysis that named the root problem, and I designed and ran the field benchmark.</dd>
+        <dt>Method</dt><dd>About 700 head-to-head field tests over about 45 test days, read through a win, loss and tie scoreboard and a time-based score. Plus a false traffic test and a map of routing scenarios to backend services.</dd>
+        <dt>Outcome</dt><dd>The team's priorities moved to ETA accuracy, and the results fed the push to fix root causes such as ETA prediction and blocked roads.</dd>
+      </dl>
+      <p>You cannot win a race you are not measuring. This is a story about how, in my first months as a product manager at Balad, we started measuring, route by route, whether we were beating Neshan, Waze and Google Maps.</p>
+
+      <h2>We were racing three apps with no scoreboard</h2>
+      <p>Balad is Iran's equivalent of Google Maps and Waze. In February 2022 I moved from UX research into product management inside the same company, on routing and navigation.</p>
+      <p>The routing team was in a race with Neshan, Waze and Google Maps. But we had no hard, shared measure of who was winning. So no one could check a claim that we were better or worse than Waze.</p>
+      <p>User feedback was clear, though. The same complaints kept coming back: long or winding routes, wrong ETAs and poor traffic detection.</p>
+
+      <h2>Every complaint ended in arriving late</h2>
+      <p>As a new PM, I started with my own onboarding. In spring 2022 I wrote a product onboarding analysis: the recurring routing complaints, the root problems under them, where the team stood, and how we compared with Waze and Neshan.</p>
+      <p>Writing it, I saw that the complaints were not three separate problems:</p>
+      <ul class="points">
+        <li>A long or winding route makes you late.</li>
+        <li>A wrong ETA tells you that you will be on time, and then you are not.</li>
+        <li>Poor traffic detection sends you into a jam the app did not see, or around one that does not exist.</li>
+      </ul>
+      <p>In other words, they all end the same way for the driver: you arrive late. So the analysis named <b>arriving late</b> as the root routing problem, and pointed our priorities at ETA and traffic accuracy against Waze and Neshan.</p>
+
+      <h2>I built a scoreboard that only cared about the clock</h2>
+      <p>Naming the problem was half of the work. The other half was knowing whether we were getting better. So, alongside the analysis, I designed and ran a head-to-head field benchmark.</p>
+      <p>The idea was simple. Each test put Balad against Neshan, Waze or Google Maps on a real trip, with drivers following each app. We logged departure and arrival times, and the clock decided the result.</p>
+      <p>Between late April and August 2022 we ran about <b>700</b> tests over about <b>45</b> test days. I built two ways to read them:</p>
+      <ul class="points">
+        <li>A <b>win, loss and tie</b> scoreboard against each competitor, simple enough to read in seconds in a team sync.</li>
+        <li>A <b>time-based scoring</b> model, because losing by one minute and losing by fifteen are not the same loss. Weekly rolling totals meant one bad traffic day could not change the whole picture.</li>
+      </ul>
+      <div class="big">
+        <div><b>~700</b> <span>head-to-head field tests against Neshan, Waze and Google Maps</span></div>
+        <div><b>~45</b> <span>test days between late April and August 2022</span></div>
+        <div><b>3</b> <span>competitors on one win, loss and tie scoreboard</span></div>
+      </div>
+
+      <h2>Testing for traffic that is not there</h2>
+      <p>The scoreboard showed where we lost. It could not show why. Poor traffic detection was one of the recurring complaints, and it has a side that is easy to miss: an app can also show traffic on a road that is empty.</p>
+      <p>So I ran a separate field test, which we called the wheelbarrow test. Several test phones on a quiet street, with screen recordings logged minute by minute, to check for false traffic detection.</p>
+      <p>It turned a vague complaint into a timestamped record that engineering could look at.</p>
+
+      <h2>Mapping what runs behind every route</h2>
+      <p>To complete the picture, I mapped every routing scenario, like preview, reroute, alternative routes and faster route, to the backend, client and map services behind each step, with their parameters and calculations. I also maintained the routing QA checklist.</p>
+      <p>This is where a loss became something you could act on. Instead of "Waze beat us on this trip", you could ask which step of which scenario went wrong, and which service sits behind it.</p>
+
+      <h2>What we chose to measure, and what we left out</h2>
+      <p>The biggest decision was what to measure. I kept the benchmark to one question: who gets there first?</p>
+      <p>That choice had a cost, and I knew it from my own research. Drivers hold two opposing mental models of a good route, and some would rather take a straight or short road than the fastest one.</p>
+      <p>A time-only scoreboard cannot see that. We accepted the gap, because arriving late was the root problem and the team needed one clear number first. Route preferences stayed a separate project, and that is the next case study.</p>
+
+      <h2>Priorities moved to ETA accuracy</h2>
+      <p>The analysis and the scoreboard pointed the same way, and the team's priorities moved to <b>ETA accuracy</b>. The results fed our routing team syncs and the push to fix root causes. The fixes were engineering and data work. I contributed to the working notes, the proposals and the data collection:</p>
+      <ul class="points">
+        <li>ETA underestimation, which the team's working notes tied to <b>more than half</b> of our losses.</li>
+        <li>Root causes such as oscillation, blocked roads, tunnels and prediction.</li>
+        <li>Turn-cost modeling, and a proposal to apply the faster route automatically near route-change points.</li>
+        <li>Real-driving data, compared with the app's predictions, to validate the ETA and traffic models.</li>
+      </ul>
+
+      <h2>What I would do differently</h2>
+      <p>I would build the scenario map before the first test day. Then every loss could be traced to a service from week one.</p>
+      <p>I would also put a second number next to the clock. Arrival time tells you whether a driver was late. It does not tell you whether they trusted the route enough to follow it to the end.</p>
+      <blockquote class="pull">The best route is the one that gets you there at the time the app promised.</blockquote>
+      <p>This was my first big project as a product manager. Research had told me what hurt. The scoreboard told us, week by week, whether we were fixing it.</p>
+      <p class="note">Sources: my own Balad work files (onboarding analysis, field test logs, scoring sheets) and the team's working notes. For privacy, the numbers in this post are not exact. They are rounded, but they stay in the same range as the real ones.</p>
+      <a class="next-case" href="/work/routing-personalization/"><span>Next case study</span> <b>Routes that match how each driver drives</b></a>
+    </article>
+  </section>
+</main>
+<footer class="site">
+  <span>Maryam Akhyani, Vancouver. Updated December 2026.</span>
+  <span><a href="mailto:Maryam.Akhyani@gmail.com">Maryam.Akhyani@gmail.com</a>. Designed by me, built with Claude Code. No tracking, no cookies. <button class="pill motion-pill" id="motion" type="button" aria-pressed="true">Motion on</button></span>
+</footer>
+</body>
+</html>

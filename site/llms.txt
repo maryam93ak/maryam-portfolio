@@ -1,0 +1,32 @@
+# Maryam Akhyani
+
+> Product manager and UX strategist in Vancouver, trained as an architect. Navigation and delivery products at Balad Maps and SnappBox, 300+ user interviews, and case studies with measured results.
+
+She is looking for product manager and UX strategy roles in Vancouver or remote in Canada, and takes on freelance projects. Her products have been used by more than 20 million people.
+
+## About
+
+- [Hello](https://www.maryamakhyani.com/#arrival): Product manager and UX strategist in Vancouver, BC. Trained as an architect, thinks in systems, ships products and experiences.
+- [At a glance](https://www.maryamakhyani.com/#glance): Target roles, location, last role, reach, research volume, education and languages in one list.
+- [Listening](https://www.maryamakhyani.com/#listening): Her research practice: 300+ user interviews, 140+ surveys, 50+ usability tests and focus groups, making sure the product addresses users' needs.
+- [Work experience](https://www.maryamakhyani.com/#experience): Product manager at SnappBox (Snapp Group) 2022 to 2025, UX researcher then product manager for routing and navigation at Balad Maps 2020 to 2022, design specialist at Jahesh Accelerator 2019.
+- [Earlier work](https://www.maryamakhyani.com/#earlier): Architecture and design before product: a master's thesis on an adaptive facade controlled by a neural network, BIM architect at RMJM in Tehran, and visual identities and logos for brands and early-stage startups, 2017 to 2020.
+- [Contact](https://www.maryamakhyani.com/#next): What she is looking for next, and how to reach her.
+- [Wandering](https://www.maryamakhyani.com/#wander): The rest of the page: a pause with a poem by Saadi, then the Playground, illustrations and photographs made outside work.
+
+## Case studies
+
+- [Proactive navigation](https://www.maryamakhyani.com/work/proactive-navigation/): Balad Maps. Her research showed the app saw traffic too late; refining the traffic prediction model with data scientists raised ETA accuracy by 4%.
+- [Routing benchmark](https://www.maryamakhyani.com/work/routing-benchmark/): Balad Maps. About 700 head-to-head field tests over about 45 test days. Together with her analysis naming arriving late as the root problem, they moved the team's priorities toward ETA accuracy.
+- [Routing personalization](https://www.maryamakhyani.com/work/routing-personalization/): Balad Maps. Persona-based route recommendations raised NPS by 5%; a route-labelling A/B test on 50,000 users raised route starts.
+
+## Writing
+
+- The four case studies above.
+- [Doubling feature adoption by solving for discoverability](https://www.maryamakhyani.com/blog/feature-adoption-discoverability/): SnappBox, the Loading Assistant. October 2025.
+
+## Contact
+
+- [Email](mailto:Maryam.Akhyani@gmail.com): Maryam.Akhyani@gmail.com
+- [LinkedIn](https://www.linkedin.com/in/maryamakhyani/): Her LinkedIn profile.
+- [GitHub](https://github.com/maryam93ak): Her GitHub profile.

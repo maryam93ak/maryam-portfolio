@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Warning drivers about traffic before they are in it | Maryam Akhyani</title>
+<meta name="description" content="At Balad Maps, Maryam Akhyani helped make route suggestions proactive. Refining the traffic model raised ETA accuracy by 4%.">
+<link rel="canonical" href="https://www.maryamakhyani.com/work/proactive-navigation/">
+<meta name="theme-color" content="#163f45">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Warning drivers about traffic before they are in it">
+<meta property="og:description" content="At Balad Maps, Maryam Akhyani helped make route suggestions proactive. Refining the traffic model raised ETA accuracy by 4%.">
+<meta property="og:url" content="https://www.maryamakhyani.com/work/proactive-navigation/">
+<meta property="og:image" content="https://www.maryamakhyani.com/assets/og/og-default.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Maryam Akhyani, product manager and UX strategist, beside an orbit of gold and teal marks on a dark teal background.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Warning drivers about traffic before they are in it",
+  "description": "At Balad Maps, Maryam Akhyani helped make route suggestions proactive. Refining the traffic model raised ETA accuracy by 4%.",
+  "url": "https://www.maryamakhyani.com/work/proactive-navigation/",
+  "dateModified": "2026-12-01",
+  "author": { "@type": "Person", "@id": "https://www.maryamakhyani.com/#person", "name": "Maryam Akhyani" },
+  "about": "Balad Maps"
+}
+</script>
+<link rel="preload" href="/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=1204">
+<script defer src="/assets/marks.js?v=1201d"></script>
+</head>
+<body data-route="4">
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="marks" aria-hidden="true"></canvas>
+<header class="head">
+  <a class="brand" href="/" aria-label="Maryam Akhyani, home"><span class="mono-mark">M&#8203;A</span><span class="rule" aria-hidden="true"></span><span class="now" aria-hidden="true"></span></a>
+  <nav aria-label="Main">
+    <ul>
+      <li class="wide"><a href="/#experience" aria-current="page">Work experience</a></li>
+      <li class="wide"><a href="/#writing">Writing</a></li>
+      <li class="wide"><a href="/#next">Contact</a></li>
+      <li><a class="pill" href="/maryam-akhyani-cv.pdf" type="application/pdf">CV</a></li>
+      <li class="mob"><a class="pill" href="mailto:Maryam.Akhyani@gmail.com">Email</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <section class="sec case-page bl" data-marks="routes" data-label="Proactive navigation">
+    <article>
+      <a class="back" href="/#experience"><span aria-hidden="true">&lt;</span> Work experience</a>
+      <h1>Warning drivers about traffic before they are in it</h1>
+      <p class="case-meta">Balad Maps. UX researcher, then product manager. 2020 to 2022</p>
+      <dl class="tldr">
+        <dt>Problem</dt><dd>Drivers did not trust the alternative route suggestions. The app offered help only after drivers were already stuck in traffic.</dd>
+        <dt>My role</dt><dd>As a UX researcher I led the discovery into why drivers ignored route suggestions. As a product manager I worked with engineering and data on making routing proactive.</dd>
+        <dt>Method</dt><dd>Log analysis with data science, interviews about alternative and faster routes, and a real-world routing experiment with 5+ drivers across 20+ live data sessions.</dd>
+        <dt>Outcome</dt><dd>A better traffic model raised ETA accuracy by 4%, and we ran 5+ A/B experiments on the new navigation UI and recommendation modules.</dd>
+      </dl>
+      <p>A route suggestion is only useful if it arrives before the traffic does.</p>
+      <p>At Balad, Iran's equivalent of Google Maps and Waze, I first met this problem as a UX researcher and then worked on it as a product manager. This is a story about moving navigation from reacting to traffic to thinking ahead for the driver.</p>
+
+      <h2>Drivers ignored the feature that was meant to save them time</h2>
+      <p>Balad already had an Alternative Route feature. When traffic got heavy, the app offered the driver other ways to go. But drivers did not trust these suggestions, so they ignored them.</p>
+      <p>The feedback told the same story. I reviewed routing feedback every day, from the in-app feedback channel, support emails and post-route surveys, and I built the tag system we used to sort it.</p>
+      <p>Imagine you are already sitting in a line of red taillights, and the app asks you to compare routes on a small screen. You don't have the attention for that. And by then, most of the options can't save you much time anyway.</p>
+
+      <h2>The app saw the traffic only after the driver was in it</h2>
+      <p>I wanted to know why, not only how much. So I put three kinds of evidence side by side.</p>
+      <ul class="points">
+        <li><b>Log analysis.</b> With data science, we looked at trips where users hit major traffic. The pattern was clear: the app often detected the slowdown only when the user was already in it. At that point no alternative could offer a meaningful improvement.</li>
+        <li><b>Interviews.</b> As a researcher I ran <b>300+</b> user interviews at Balad. Later, in interviews about alternative and faster routes, only <b>2 of 5</b> users had even noticed the faster-route prompt, and dissatisfied drivers told us about being rerouted in the middle of a highway.</li>
+        <li><b>A field experiment.</b> I ran a real-world routing experiment with <b>5+</b> drivers over <b>20+</b> live data sessions, and compared what we saw in the car with traffic patterns, trip histories and route selection data.</li>
+      </ul>
+      <p>The aha! moment came in the car. Drivers did not want to be route planners while driving. Comparing options on a map made them anxious. They wanted the app to tell them the best way to go, with confidence.</p>
+      <p>In other words, the problem was not only which routes we suggested. It was timing. The feature was reactive, so it offered help at the moment help was no longer possible.</p>
+
+      <h2>We chose one confident suggestion over a list of options</h2>
+      <p>Our hypothesis was simple. If we suggested one high-confidence route before the driver reached major congestion, more drivers would use it and trust the app more.</p>
+      <p>When I moved from research into product management in 2022, I worked on this on the product side, with engineering and data. I mapped every routing scenario (preview, reroute, alternative routes, faster route) to the backend, client and map services behind it, so we could see where an early warning had to fit.</p>
+      <p>We made two decisions.</p>
+      <h3>Predict the slowdown, don't react to it</h3>
+      <p>Engineering moved the routing engine from a real-time reaction model to a predictive one. It uses live and historical traffic data to spot a major slowdown ahead, and it suggests a new route only when it is confident the delay is real.</p>
+      <h3>One suggestion instead of a menu</h3>
+      <p>With design, we replaced the multi-tap comparison screen with a single banner at the bottom of the screen: heavy traffic ahead, the time you would save, tap to switch. If the driver does nothing, the app switches after a few seconds.</p>
+      <p>This was the main trade-off. We gave up choice inside the drive. Earlier research had shown that users hold opposing ideas of what the best route is, so it's true that some drivers lost an option they liked. We accepted that, since for a driver in traffic one confident answer is worth more than a list of average ones.</p>
+      <p>We also shipped without the reason. The first version said there was traffic ahead, but not why.</p>
+
+      <h2>Better predictions made the warning worth trusting</h2>
+      <p>A proactive warning is only as good as the prediction behind it. If the app warns you about traffic that never comes, you stop listening.</p>
+      <p>So prediction accuracy became the real work. In my product onboarding analysis as a new PM, I named arriving late as the root routing problem, and it pointed our priorities at ETA and traffic accuracy against Waze and Neshan. I worked with data science and engineering on the traffic model, and I helped collect real-driving data to check the models against what actually happened on the road.</p>
+      <div class="big">
+        <div><b>+4%</b> <span>ETA accuracy after the traffic model improvement</span></div>
+        <div><b>5+</b> <span>A/B experiments on the navigation UI and recommendation modules</span></div>
+        <div><b>20+</b> <span>live data sessions with 5+ drivers in a real-world routing experiment</span></div>
+      </div>
+      <p>We ran <b>5+</b> A/B experiments on the navigation UI and the recommendation modules.</p>
+
+      <h2>Next time, I would explain the why from day one</h2>
+      <p>Later research showed that drivers were still anxious about why they were being rerouted. A short reason, like "accident ahead" or "heavy congestion", became our next step. Looking back, it belonged in the first release, because trust was the whole point.</p>
+      <blockquote class="pull">In traffic, one answer you trust is worth more than five you have to compare.</blockquote>
+      <p>I would also bring the driver's state of mind into the brief from the start. The original feature was built around our own logic: give people options. It asked the driver to do the hard work at the worst possible moment.</p>
+      <p>For me, this project was the bridge from research into product. I found the problem by listening to drivers, and I learned that sometimes the best thing a product can do is ask people to do less.</p>
+      <p class="note">Sources: my Balad work records. The 4% ETA gain and the 5+ A/B experiments are the same figures as on my resume and LinkedIn.</p>
+      <a class="next-case" href="/work/routing-benchmark/"><span>Next case study</span> <b>Measuring, route by route, whether we beat the competition</b></a>
+    </article>
+  </section>
+</main>
+<footer class="site">
+  <span>Maryam Akhyani, Vancouver. Updated December 2026.</span>
+  <span><a href="mailto:Maryam.Akhyani@gmail.com">Maryam.Akhyani@gmail.com</a>. Designed by me, built with Claude Code. No tracking, no cookies. <button class="pill motion-pill" id="motion" type="button" aria-pressed="true">Motion on</button></span>
+</footer>
+</body>
+</html>

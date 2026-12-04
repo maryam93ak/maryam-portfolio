@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Maryam Akhyani, writing</title>
+  <link>https://www.maryamakhyani.com/#writing</link>
+  <atom:link href="https://www.maryamakhyani.com/rss.xml" rel="self" type="application/rss+xml"/>
+  <description>Case studies and writing by Maryam Akhyani, product manager and UX strategist.</description>
+  <language>en</language>
+  <item>
+    <title>Warning drivers about traffic before they are in it</title>
+    <link>https://www.maryamakhyani.com/work/proactive-navigation/</link>
+    <guid>https://www.maryamakhyani.com/work/proactive-navigation/</guid>
+    <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+    <description>Balad Maps: making route suggestions proactive. Refining the traffic model raised ETA accuracy by 4%.</description>
+  </item>
+  <item>
+    <title>Measuring, route by route, whether we beat the competition</title>
+    <link>https://www.maryamakhyani.com/work/routing-benchmark/</link>
+    <guid>https://www.maryamakhyani.com/work/routing-benchmark/</guid>
+    <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+    <description>Balad Maps: about 700 head-to-head field tests against Neshan, Waze and Google Maps.</description>
+  </item>
+  <item>
+    <title>Routes that match how each driver drives</title>
+    <link>https://www.maryamakhyani.com/work/routing-personalization/</link>
+    <guid>https://www.maryamakhyani.com/work/routing-personalization/</guid>
+    <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+    <description>Balad Maps: persona-based route recommendations raised NPS by 5%.</description>
+  </item>
+  <item>
+    <title>Doubling feature adoption by solving for discoverability</title>
+    <link>https://www.maryamakhyani.com/blog/feature-adoption-discoverability/</link>
+    <guid>https://www.maryamakhyani.com/blog/feature-adoption-discoverability/</guid>
+    <pubDate>Wed, 22 Oct 2025 12:00:00 GMT</pubDate>
+    <description>SnappBox: how rethinking discoverability, not functionality, more than doubled adoption of the Loading Assistant.</description>
+  </item>
+</channel>
+</rss>
