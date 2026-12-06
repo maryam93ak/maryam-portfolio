@@ -11,8 +11,29 @@
   R.dataset.plain = 'off'; store.set('plain', null);
   const motionOn = () => R.dataset.motion === 'on';
   const plainOn = () => R.dataset.plain === 'on';
+  // a finger on the screen: the page is never scrolled under it (a phone keeps its own place while a finger is down,
+  // so a scroll then would be undone and the page would seem stuck)
+  let touching = false, touchEndAt = 0;
+  addEventListener('touchstart', () => { touching = true; }, { passive: true });
+  const lift = (e) => { if (!e.touches || !e.touches.length) { touching = false; touchEndAt = performance.now(); } };
+  addEventListener('touchend', lift, { passive: true }); addEventListener('touchcancel', lift, { passive: true });
+  // a touch whose end never arrives (a swipe back, the page put away, a switch to a trackpad or keys) does not count
+  const unstick = () => { if (touching) { touching = false; touchEndAt = performance.now(); } };
+  ['pageshow', 'blur', 'wheel', 'keydown'].forEach((t) => addEventListener(t, unstick, { passive: true }));
+  document.addEventListener('visibilitychange', unstick);
+  // the screen height the page is laid out for. On phones the address bar slides in and out as you scroll, changing
+  // the window's height by a few dozen pixels; the layout ignores that, so nothing on the page moves when the bar slides.
+  // A real change (turning the phone, a new window size) still lays the page out again
+  const touchUI = matchMedia('(hover: none) and (pointer: coarse)');
+  let SW = innerWidth, SH = innerHeight, barOnly = false, realAt = -1e4, BAR = 0;
+  addEventListener('resize', () => {
+    // never taller than the screen, and a real change (a rotation can arrive in two steps) is never taken for the bar
+    barOnly = touchUI.matches && innerWidth === SW && innerHeight >= SH && innerHeight - SH < 120 && performance.now() - realAt > 1000;
+    if (barOnly) BAR = Math.max(BAR, innerHeight - SH);
+    else { if (innerWidth !== SW) BAR = 0; SW = innerWidth; SH = innerHeight; realAt = performance.now(); }
+  });
 
-  const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const rng =(seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -38,43 +59,68 @@
     gap.setAttribute('aria-hidden', 'true');
     foot.after(gap); document.body.appendChild(face);
     let lastY = scrollY, dir = 0, idleT = 0, gliding = false, shown = -1, wrapAt = -1e4;
-    const geo = () => { const z = gap.offsetHeight, end = gap.offsetTop - innerHeight; return { z, end }; };
+    // end: where the stretch starts; top: the furthest you can actually scroll into it (with the address bar hidden
+    // the window is a little taller, so the very last pixels of the stretch cannot be reached)
+    const geo = () => { const z = gap.offsetHeight, end = gap.offsetTop - SH, top = Math.min(end + z - BAR, R.scrollHeight - innerHeight); return { z, end, top }; };
     function paint() {
-      const { z, end } = geo(), p = z > 0 ? clamp((scrollY - end) / z) : 0;
+      const { end, top } = geo(), p = top > end ? clamp((scrollY - end) / (top - end)) : 0; // over the reachable stretch, so the fade is whole at the wrap
       const out = 1 - smooth(.04, .55, p), inn = smooth(.38, .92, p); // a brief overlap, so the screen is never bare
       const k = out.toFixed(3) + '|' + inn.toFixed(3);
       if (k === shown) return p;
       shown = k;
-      main.style.opacity = out < 1 ? out.toFixed(3) : ''; foot.style.opacity = main.style.opacity;
+      main.style.opacity = out < .9995 ? out.toFixed(3) : ''; foot.style.opacity = main.style.opacity; // (rounds to 1: no opacity at all)
       face.style.opacity = inn.toFixed(3); face.style.visibility = inn > 0 ? 'visible' : 'hidden';
       return p;
     }
+    // finish a stop halfway, the way you were going. The glide is over when it arrives, when a finger takes the page
+    // back, or when the page stops moving, so nothing waits on a fixed clock
+    function glide(p) {
+      const g = geo(), fwd = dir ? dir > 0 : p >= .5, to = fwd ? g.top : g.end;
+      gliding = true;
+      const t0 = performance.now(); let seen = scrollY, still = t0;
+      scrollTo({ top: to, behavior: motionOn() ? 'smooth' : 'instant' });
+      const check = (now) => {
+        if (touching || Math.abs(scrollY - to) < 2 || now - t0 > 1500) { gliding = false; return; }
+        if (scrollY !== seen) { seen = scrollY; still = now; } else if (now - still > 150) { gliding = false; return; }
+        requestAnimationFrame(check);
+      };
+      requestAnimationFrame(check);
+    }
+    let endAt = -1e4; // the browser's own glide to the bottom can run on after a correction, so the true end holds for a moment
+    addEventListener('keydown', (e) => { if (e.key === 'End' || (e.key === 'ArrowDown' && (e.metaKey || e.ctrlKey))) endAt = performance.now(); });
+    ['wheel', 'touchstart'].forEach((t) => addEventListener(t, () => { endAt = -1e4; }, { passive: true }));
     function onScroll() {
-      const y = scrollY, { z, end } = geo();
-      if (performance.now() - wrapAt < 600 && y > end - 10) { lastY = 0; scrollTo({ top: 0, behavior: 'instant' }); return; } // a glide still landing after the wrap
+      const y = scrollY, { z, end, top } = geo();
+      if (performance.now() - endAt < 1200 && y > end - 2) { lastY = end; dir = 0; clearTimeout(idleT); if (y > end + .5) scrollTo({ top: end, behavior: 'instant' }); paint(); return; }
+      if (performance.now() - wrapAt < 600 && y > end - 10 && !touching) { lastY = 0; scrollTo({ top: 0, behavior: 'instant' }); return; } // a glide still landing after the wrap
       if (Math.abs(y - lastY) >= 3) dir = Math.sign(y - lastY); // the way you were going; a pixel of jitter does not count
-      // a jump straight to the bottom lands on the true end
-      if (!gliding && lastY < end - 2 && y > end + z * .3 && y - lastY > innerHeight * .8) { lastY = y; scrollTo({ top: end, behavior: 'instant' }); return; }
+      // a jump straight to the bottom lands on the true end (never a phone's fling)
+      if (!gliding && !touching && performance.now() - touchEndAt > 1500 && lastY < end - 2 && y > end + z * .3 && y - lastY > innerHeight * .8) { lastY = y; scrollTo({ top: end, behavior: 'instant' }); return; }
       lastY = y;
-      if (z > 0 && y >= end + z - .5) {
+      if (z > 0 && y >= top - .5) {
+        if (touching) return; // it wraps as the finger lifts (see touchend below)
         main.style.opacity = ''; foot.style.opacity = ''; face.style.opacity = '0'; face.style.visibility = 'hidden'; shown = -1; gliding = false;
         lastY = 0; wrapAt = performance.now(); scrollTo({ top: 0, behavior: 'instant' });
         return;
       }
       const p = paint();
       clearTimeout(idleT);
-      if (p > 0 && p < 1 && !gliding) idleT = setTimeout(() => { const g = geo(), fwd = dir ? dir > 0 : p >= .5; gliding = true; scrollTo({ top: fwd ? g.end + g.z : g.end, behavior: motionOn() ? 'smooth' : 'instant' }); setTimeout(() => { gliding = false; }, 1200); }, 260);
+      if (p > 0 && p < 1 && !gliding && !touching) idleT = setTimeout(() => { if (!touching && !gliding) glide(p); }, 260);
     }
     addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('touchstart', () => clearTimeout(idleT), { passive: true });
+    addEventListener('touchend', (e) => { if (!e.touches || !e.touches.length) onScroll(); }, { passive: true });
     // a watchdog, so a stop halfway always finishes even if a glide was interrupted
     let lastMove = 0; addEventListener('scroll', () => { lastMove = performance.now(); }, { passive: true });
     setInterval(() => {
-      if (gliding || performance.now() - lastMove < 500) return;
-      const g = geo(), p = g.z > 0 ? (scrollY - g.end) / g.z : 0;
-      if (p > .002 && p < .998) { const fwd = dir ? dir > 0 : p >= .5; gliding = true; scrollTo({ top: fwd ? g.end + g.z : g.end, behavior: motionOn() ? 'smooth' : 'instant' }); setTimeout(() => { gliding = false; }, 1200); }
+      if (gliding || touching || performance.now() - Math.max(lastMove, touchEndAt) < 500) return;
+      const g = geo(), p = g.top > g.end ? (scrollY - g.end) / (g.top - g.end) : 0;
+      if (g.z > 0 && scrollY >= g.top - .5) { onScroll(); return; } // resting at the very end: wrap
+      if (p > .002 && p < .998) glide(p);
     }, 400);
-    addEventListener('resize', () => { gap.style.height = Math.round(innerHeight * .7) + 'px'; shown = -1; paint(); });
-    gap.style.height = Math.round(innerHeight * .7) + 'px';
+    const setGap = () => { gap.style.height = Math.round(SH * .7) + 'px'; };
+    addEventListener('resize', () => { if (!barOnly) setGap(); shown = -1; paint(); });
+    setGap();
     return { gap, paint };
   })();
 
@@ -208,25 +254,34 @@
   /* ---------- canvas ---------- */
   const cv = document.getElementById('marks');
   const ctx = cv ? cv.getContext('2d') : null;
-  let W = 0, H = 0, DPR = 1;
-  const setVh = () => R.style.setProperty('--vh', (innerHeight / 100) + 'px');
+  let W = 0, H = 0, DPR = 1, glued = false, glueY = 0; // glued: the canvas rides in the page (see frame)
+  const setVh = () => R.style.setProperty('--vh', (SH / 100) + 'px');
   setVh();
   const resize = () => {
-    setVh();
+    const bar = barOnly; // only the address bar moved: the page keeps its layout
+    if (!bar) setVh();
     if (!cv) return;
     DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
-    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    if (PG) PG.layout();
-    if (WD) WD.layout();
+    fit();
+    if (!bar) { if (PG) PG.layout(); if (WD) WD.layout(); }
     measure(); dirty = true;
   };
+  // resizing a canvas wipes it, so only when its size really changes (it is redrawn on the next frame either way). Glued
+  // into the page it stops at the page's own width, so a desktop scrollbar never makes the page scroll sideways
+  const fit = () => {
+    const w = glued ? R.clientWidth : W, cw = Math.round(w * DPR), ch = Math.round(H * DPR);
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    if (cv.style.width !== w + 'px') cv.style.width = w + 'px'; // zooming changes the size on screen but often not in pixels
+    if (cv.style.height !== H + 'px') cv.style.height = H + 'px';
+  };
+  // the picture's place on the screen follows the layout's height, so it holds still while the address bar slides
   const stage = () => {
     if (W > 900) {
-      const left = Math.max(W * .5, COLR + 56), right = W - 200, top = H * .11, bottom = H * .93, s = Math.min(right - left, bottom - top);
+      const left = Math.max(W * .5, COLR + 56), right = W - 200, top = SH * .11, bottom = SH * .93, s = Math.min(right - left, bottom - top);
       return { cx: (left + right) / 2, cy: (top + bottom) / 2, s };
     }
-    const s = Math.min(W, H) * .95;
-    return { cx: W / 2, cy: H * .52, s };
+    const s = Math.min(W, SH) * .95;
+    return { cx: W / 2, cy: SH * .52, s };
   };
 
   /* ---------- sections ---------- */
@@ -495,8 +550,19 @@
     const timeLayout = anim && (st.la === 'scatter' || st.lb === 'scatter' || st.la === 'routes' || st.lb === 'routes' || gatherW > .5);
     const sig = [Math.round(scrollY), W, H, hiRoute, active, hoverWork, hiWorks.join('.'), pointer ? Math.round(pointer.x) + ',' + Math.round(pointer.y) : '', PG && depthW > 0 ? PG.sig() : ''].join('|');
     if (pgMoving || wdMoving || (pourZone && POUR > 0 && POUR < FULL)) moving = true;
-    if (!moving && !timeLayout && sig === lastSig && started) { still++; if (still > 2) { requestAnimationFrame(frame); return; } } else still = 0;
-    lastSig = sig;
+    if (!moving && !timeLayout && !dirty && sig === lastSig && started) { still++; if (still > 2) { requestAnimationFrame(frame); return; } } else still = 0;
+    lastSig = sig; dirty = false;
+    // a picture that belongs to the page (the band, the ring beside the poem, the phone's cluster in Contact, the frame
+    // around a photo with motion off) is drawn on a canvas that scrolls with the page: between two frames the browser
+    // carries it along with the text, so it never trails behind. Every other picture stays fixed to the screen
+    let onPage = !!PG && depthW > .999 && PG.calm();
+    if (!onPage && depthW === 0) { onPage = true; for (let i = 0; i < N; i++) if (PAGE[i] < .999) { onPage = false; break; } }
+    const glue = onPage && !scrollX && scrollY >= 0 && scrollY + H <= R.scrollHeight, gy = glue ? scrollY : 0;
+    if (glue !== glued || gy !== glueY) {
+      const turn = glue !== glued;
+      glued = glue; glueY = gy; cv.style.position = glue ? 'absolute' : ''; cv.style.transform = glue ? `translate3d(0, ${gy}px, 0)` : '';
+      if (turn) fit();
+    }
     // draw
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -801,11 +867,12 @@
       fullKey = '';
       if (!on3d) {
         track.style.height = ''; lastW = 0;
-        P.forEach((p) => { p.f.style.cssText = ''; p.img.style.cssText = ''; p.f.removeAttribute('aria-current'); p.a.removeAttribute('tabindex'); if (p.srcset) p.img.setAttribute('srcset', p.srcset); p.last = ''; });
+        // each photo's box is reserved before the file arrives, so the page never grows under the reader
+        P.forEach((p) => { p.f.style.cssText = ''; p.cap.style.width = ''; p.img.style.cssText = 'width: 100%; aspect-ratio: ' + p.iw + ' / ' + p.ih; p.a.style.width = 'min(100%, ' + (mobile() ? '92vw' : '40vw') + ', calc(var(--vh, 1vh) * ' + (78 * p.iw / p.ih).toFixed(3) + '))'; p.f.removeAttribute('aria-current'); p.a.removeAttribute('tabindex'); if (p.srcset) p.img.setAttribute('srcset', p.srcset); p.last = ''; p.off = undefined; });
         closeSheet(); return;
       }
       // phones: ignore the address bar sliding in and out
-      if (mobile() && W === lastW && Math.abs(H - lastH) < 120 && lastH) return;
+      if (mobile() && W === lastW && Math.abs(H - lastH) < 120 && lastH) { trackTop = track.getBoundingClientRect().top + scrollY; return; }
       lastW = W; lastH = H;
       B = (mobile() ? .4 : .46) * H;
       QEND = QL + (mobile() ? 2.3 : 3);
@@ -827,11 +894,11 @@
       P.forEach((p) => {
         const s2 = Math.min(box.w / p.iw, box.h / p.ih, p.nat ? 1.25 * p.nat / Math.max(p.iw, p.ih) : 9);
         p.w = Math.round(p.iw * s2); p.h = Math.round(p.ih * s2);
-        p.f.style.width = p.w + 'px'; p.img.style.height = p.h + 'px';
+        p.f.style.width = p.w + 'px'; p.img.style.height = p.h + 'px'; p.a.style.width = '';
         p.img.removeAttribute('srcset');
         if (!p.hasFull && p.img.getAttribute('src') !== p.sm) p.img.setAttribute('src', p.sm);
         p.cap.style.width = Math.max(p.w, Math.min(box.w, 320)) + 'px';
-        p.last = '';
+        p.last = ''; p.off = undefined;
       });
       P.forEach((p) => { p.capH = p.cap.offsetHeight || 20; });
       // the path: each piece one golden angle on from the last, widening the further in you go
@@ -919,7 +986,7 @@
     function rest() {
       if (clean || !on3d) return;
       clean = true; full = 0; fullE = 0; fullKey = ''; qs = -9; qPrev = -9; pgFloor = 0; fades(); exitBtn.classList.remove('on'); // a fresh start next time, so nothing blinks
-      P.forEach((p) => { p.f.style.opacity = '0'; p.f.style.pointerEvents = 'none'; p.last = ''; });
+      P.forEach((p) => { p.f.style.opacity = '0'; p.f.style.transform = 'none'; p.f.classList.add('still'); p.off = true; p.f.style.pointerEvents = 'none'; p.last = ''; });
     }
     function update(now, dt, S) {
       if (!on3d) return calm(S);
@@ -984,6 +1051,10 @@
         p.a3 = a3;
         if (p.k !== kn && inside) alpha *= 1 - Math.max(restW, near);
         p.sx = sx; p.sy = sy; p.s = s; p.yaw = yaw; p.alpha = alpha;
+        // a piece nobody can see is set aside: flat, with no layer of its own, and left alone until it comes near (the one
+        // in front and two either side stay ready). It stays in the page, so a screen reader still finds every piece
+        if (alpha < .002 && Math.abs(p.k - kn) > 2) { if (p.off !== true) { p.off = true; p.f.style.opacity = '0'; p.f.style.transform = 'none'; p.f.classList.add('still'); p.f.style.pointerEvents = 'none'; p.last = ''; } continue; }
+        if (p.off !== false) p.off = false;
         const still = Math.abs(s - 1) < .002 && Math.abs(yaw) < .02;
         const tx = sx - p.w / 2, ty = sy - p.h / 2;
         const tr = still ? `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)` : `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${s.toFixed(4)}) perspective(${PERS}px) rotateY(${yaw.toFixed(2)}deg)`;
@@ -1050,7 +1121,7 @@
         DXn[i] = (x - S.cx) / S.s; DYn[i] = (y - S.cy) / S.s; DA[i] = a; DSZ[i] = z;
       }
       // a gentle settle: once you pause just short of a piece, finish the step for you, only ever in the direction you were going
-      if (!settled && now - lastScroll > 220 && now > holdUntil && inside && !window.__pgNoSettle) {
+      if (!settled && !touching && now - Math.max(lastScroll, touchEndAt) > 220 && now > holdUntil && inside && !window.__pgNoSettle) {
         settled = true;
         for (let k = 0; k < NP; k++) {
           const d = (stopQ(k) - q) * B;
@@ -1155,6 +1226,7 @@
       ringSpeed: () => (on3d ? 1 - smooth(0, .6, (scrollY - trackTop) / B) : 1),
       retop,
       pinTop: () => (on3d ? trackTop : -1), // where the walk pins, in page pixels
+      calm: () => !on3d, // motion off: the pieces are a list in the page
       mob: () => (on3d ? smooth(-.6, 0, q) : 1),
       dip: (now) => { const t2 = (now - cutAt) / cutLen; return t2 >= 0 && t2 < 1 ? .25 + .75 * Math.abs(t2 * 2 - 1) : 1; },
       sig: () => qs.toFixed(3) + ':' + restClock.toFixed(2) + ':' + (youW > 0 ? Math.round(performance.now() / 40) : 0),
@@ -1232,7 +1304,7 @@
       sec.style.scrollMarginTop = Math.max(0, Math.round((WHOLE - .02) * H - secH / 2 - headH)) + 'px';
       // the page runs on a little past the hand-off, so the rings are whole while the poem is still in view
       const last = !(after && after.nextElementSibling && after.nextElementSibling.matches('section'));
-      if (after) after.style.minHeight = motionOn() && last ? Math.max(0, Math.round(H * (1.1 - OUT1) - secH / 2 - (foot ? foot.offsetHeight : 0))) + 'px' : '';
+      if (after) after.style.minHeight = motionOn() && last ? Math.max(0, Math.round(SH * (1.1 - OUT1) - secH / 2 - (foot ? foot.offsetHeight : 0))) + 'px' : '';
       // the morphs, in scroll distance from each section's top (see blend)
       const top = sec.offsetTop, at = (v) => secH / 2 + H / 2 - v * H; // the band's centre at v of the screen height
       // the band starts to form only once Contact is fully in place, and is whole by the time it reaches WHOLE on screen
