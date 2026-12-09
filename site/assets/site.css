@@ -305,6 +305,8 @@ html[data-motion="off"] *, html[data-motion="off"] *::after { transition-duratio
 .next-case b { font: 400 1.7rem/1.15 var(--serif); font-weight: 400; }
 .next-case:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 @media (max-width: 900px) { .case-page article { width: 100%; } .tldr { grid-template-columns: minmax(0, 1fr); } .tldr dt { padding-bottom: 0; border-bottom: 0; } }
+/* writing pages (case studies and posts): body text justified into one clean column; hyphenation keeps phone lines from opening wide gaps */
+.prose article > p:not(.case-meta):not(.note), .prose .tldr dd, .prose ul.points li { text-align: justify; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; -webkit-hyphenate-limit-lines: 2; }
 
 /* review fixes */
 .head nav li.mob { display: none; }
