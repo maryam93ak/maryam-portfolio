@@ -7,6 +7,19 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   // some browsers block storage (cookies off, in-app browsers): then the page simply forgets the visitor's choice
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* not kept */ } } };
+  // my own visits stay out of the visitor count: open any page with ?count=off once in each browser (?count=on undoes it).
+  // runs before the analytics script, which reads window.vaq when it loads
+  const ask = new URLSearchParams(location.search).get('count');
+  if (ask === 'off' || ask === 'on') {
+    store.set('count', ask === 'off' ? 'off' : null);
+    const u = new URL(location.href); u.searchParams.delete('count'); history.replaceState(history.state, '', u);
+  }
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  window.va('beforeSend', (e) => (store.get('count') === 'off' ? null : e));
+  if (store.get('count') === 'off') {
+    const mp = document.querySelector('footer.site .motion-pill');
+    if (mp) mp.before('Your visits are not counted. ');
+  }
   R.dataset.motion = store.get('motion') || (reduce.matches ? 'off' : 'on');
   R.dataset.plain = 'off'; store.set('plain', null);
   const motionOn = () => R.dataset.motion === 'on';
